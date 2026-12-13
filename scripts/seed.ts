@@ -14,7 +14,11 @@ import { FAMILY, MEDIA, MEMBERS, POSTS, PROJECTS } from "../cms/options";
 type Doc = Record<string, unknown>;
 
 const payload = await getPayload({ config });
-const ctx = { context: { seed: true } } as const;
+/**
+ * A fresh context for every call. Payload keeps per-request state on it: the R2 storage plugin sets
+ * `skipCloudStorage` there, so sharing one object between calls skipped the upload of every file after the first.
+ */
+const ctx = () => ({ context: { seed: true } });
 const files = await readFiles();
 const body = async (md: string, lines = false) => (md.trim() ? markdownToBody(payload.config, md, { lines }) : undefined);
 
@@ -35,7 +39,7 @@ async function upload(src: unknown, alt: unknown): Promise<number | undefined> {
         collection: MEDIA as never,
         data: { alt: typeof alt === "string" ? alt : "" } as never,
         filePath: path.join(process.cwd(), "public", src),
-        ...ctx,
+        ...ctx(),
       });
       id = (doc as { id: number }).id;
       payload.logger.info(`Uploaded ${src}`);
@@ -61,7 +65,7 @@ for (const { slug, data, markdown } of files.members) {
     const doc = await payload.create({
       collection: MEMBERS as never,
       data: { ...data, slug, portrait: await upload(data.portrait, data.name), photos: await photoRows(data.photos), bio: await body(markdown), ...published } as never,
-      ...ctx,
+      ...ctx(),
     });
     id = (doc as { id: number }).id;
     added++;
@@ -83,7 +87,7 @@ for (const { slug, data, markdown } of files.projects) {
       body: await body(markdown),
       ...published,
     } as never,
-    ...ctx,
+    ...ctx(),
   });
   added++;
   payload.logger.info(`Project ${slug}`);
@@ -104,7 +108,7 @@ for (const { slug, data, markdown } of files.posts) {
       body: await body(markdown, data.kind === "poem"),
       _status: draft ? "draft" : "published",
     } as never,
-    ...ctx,
+    ...ctx(),
   });
   added++;
   payload.logger.info(`Post ${slug}${draft ? " (draft)" : ""}`);
@@ -116,7 +120,7 @@ if (!home.intro && !home.heroPhoto) {
   await payload.updateGlobal({
     slug: FAMILY as never,
     data: { ...f, heroPhoto: await upload(f.heroPhoto, f.heroPhotoAlt), gallery: await photoRows(f.gallery), ...published } as never,
-    ...ctx,
+    ...ctx(),
   });
   added++;
   payload.logger.info("Home page");
