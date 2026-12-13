@@ -1,4 +1,4 @@
-# Nifa — wearnifa.com
+# Nifa — wearenifa.com
 
 The family website of Nisham and Fazna (Ni + fa): essays, articles, blog posts, poems and photos, plus a portfolio page for each of us. Built with Next.js and the Payload CMS: everything is written at **/admin**, stored in a Postgres database (Neon), and photos are kept in Cloudflare R2. AI agents can draft posts too, over MCP (see below).
 
@@ -47,7 +47,7 @@ Each person picks **their colour** (cobalt, fern, ocean or amber) and **their pa
 
 ## Sharing a profile
 
-Each person's page is made to be shared as a portfolio: `wearnifa.com/nisham` and `wearnifa.com/fazna` show a name-and-portrait card when pasted into WhatsApp, LinkedIn or iMessage, and `/nisham/cv` and `/fazna/cv` are plain one-page CVs with a **Save as PDF** button.
+Each person's page is made to be shared as a portfolio: `wearenifa.com/nisham` and `wearenifa.com/fazna` show a name-and-portrait card when pasted into WhatsApp, LinkedIn or iMessage, and `/nisham/cv` and `/fazna/cv` are plain one-page CVs with a **Save as PDF** button.
 
 ## Where things live
 
@@ -66,7 +66,7 @@ Originals you want me to prepare for the site go in `photos-inbox/` (not committ
 
 ## Going live on Vercel
 
-1. Set these in Vercel → Settings → Environment Variables: `SITE_URL` (`https://wearnifa.com`), `DATABASE_URL`, `PAYLOAD_SECRET`, and the five `R2_` variables (see `.env.example`).
+1. Set these in Vercel → Settings → Environment Variables: `SITE_URL` (`https://www.wearenifa.com`), `DATABASE_URL`, `PAYLOAD_SECRET`, and the five `R2_` variables (see `.env.example`).
 2. Cloudflare R2: make the bucket public (r2.dev or a custom domain) for `R2_PUBLIC_URL`, and add a CORS rule allowing `PUT` from the site's address, because photos upload from the browser straight to R2.
 3. Push. The build first applies any new migrations, then reads the CMS, so the database must be reachable from Vercel's build. Give preview deployments their own Neon branch (the Vercel Neon integration can make one per preview), or a branch's migrations would change the live database.
 

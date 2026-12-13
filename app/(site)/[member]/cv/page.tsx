@@ -61,7 +61,7 @@ export default async function CvPage({ params }: Props) {
             {m.location && <span className="muted"> · {m.location}</span>}
           </p>
           <p className={`meta ${styles.contact}`}>
-            <a href={`https://wearnifa.com/${m.slug}`}>wearnifa.com/{m.slug}</a>
+            <a href={`https://www.wearenifa.com/${m.slug}`}>wearenifa.com/{m.slug}</a>
             {m.email && (
               <>
                 <span aria-hidden="true"> · </span>
@@ -179,7 +179,7 @@ export default async function CvPage({ params }: Props) {
         )}
       </div>
 
-      <p className={`meta ${styles.foot}`}>Kept up to date at wearnifa.com/{m.slug}/cv</p>
+      <p className={`meta ${styles.foot}`}>Kept up to date at wearenifa.com/{m.slug}/cv</p>
     </article>
   );
 }

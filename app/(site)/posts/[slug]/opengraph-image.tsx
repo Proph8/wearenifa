@@ -5,7 +5,7 @@ import { imageDataUrl as dataUrl } from "@/lib/image-data";
 import { byline, formatDate, getMembers, getPost, getPosts, kindLabel } from "@/lib/content";
 
 // The card shown when a piece of writing is shared; uses the cover when there is one.
-export const alt = "Writing on wearnifa.com";
+export const alt = "Writing on wearenifa.com";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, paddingRight: cover ? 48 : 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, color: "#5a5e66" }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: "#2e5bff" }} />
-            <div>wearnifa.com</div>
+            <div>wearenifa.com</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ fontSize: title.length > 40 ? 56 : 72, lineHeight: 1.05, letterSpacing: -2.5 }}>{title}</div>

@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [family, members] = await Promise.all([getFamily(), getMembers()]);
   const name = family?.name ?? "Nifa";
   return {
-    metadataBase: new URL(process.env.SITE_URL ?? "https://wearnifa.com"),
+    metadataBase: new URL(process.env.SITE_URL ?? "https://www.wearenifa.com"),
     title: { default: `${name} — Nisham and Fazna`, template: `%s · ${name}` },
     description: family?.intro,
     applicationName: name,
@@ -78,14 +78,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                     <Link href="/admin">Sign in to post</Link>
                   </li>
                   <li>
-                    <a href="mailto:hello@wearnifa.com">hello@wearnifa.com</a>
+                    <a href="mailto:hello@wearenifa.com">hello@wearenifa.com</a>
                   </li>
                 </ul>
               </div>
             </div>
             <div className="bottom">
               <span>© {new Date().getFullYear()} {name}</span>
-              <span>wearnifa.com</span>
+              <span>wearenifa.com</span>
             </div>
             <div className="big" aria-hidden="true">
               {name}

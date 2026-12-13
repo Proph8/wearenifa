@@ -22,7 +22,7 @@ const r2 = process.env.R2_BUCKET && process.env.R2_ACCOUNT_ID;
 const publicUrl = process.env.R2_PUBLIC_URL?.replace(/\/$/, "");
 
 export default buildConfig({
-  // No serverURL: the admin works on whatever address it is opened at (wearnifa.com, *.vercel.app, previews).
+  // No serverURL: the admin works on whatever address it is opened at (wearenifa.com, *.vercel.app, previews).
   admin: {
     user: Users.slug,
     importMap: { baseDir: dirname },

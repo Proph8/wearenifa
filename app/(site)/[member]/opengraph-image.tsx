@@ -38,7 +38,7 @@ export default async function Image({ params }: { params: Promise<{ member: stri
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, paddingRight: 48 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 12, fontSize: 28, color: "#5a5e66" }}>
             <div style={{ width: 14, height: 14, borderRadius: 7, background: "#2e5bff" }} />
-            <div>{`wearnifa.com/${member}`}</div>
+            <div>{`wearenifa.com/${member}`}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
             <div style={{ fontSize: name.length > 16 ? 76 : 92, lineHeight: 1, letterSpacing: -4 }}>{name}</div>

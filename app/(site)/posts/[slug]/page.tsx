@@ -52,7 +52,7 @@ export default async function PostPage({ params }: Props) {
   const next = posts[index + 1] ?? posts[0];
   const gallery = post.gallery.filter((g) => g.image);
 
-  const site = process.env.SITE_URL ?? "https://wearnifa.com";
+  const site = process.env.SITE_URL ?? "https://www.wearenifa.com";
   const article = {
     "@context": "https://schema.org",
     "@type": post.kind === "poem" ? "CreativeWork" : "BlogPosting",
