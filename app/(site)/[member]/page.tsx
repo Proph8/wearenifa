@@ -1,25 +1,24 @@
 import type { Metadata } from "next";
-import Markdoc from "@markdoc/markdoc";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
 import MixedRow from "@/components/MixedRow";
+import Rich from "@/components/Rich";
 import { CopyLink } from "@/components/ShareActions";
 import Stage from "@/components/Stage";
 import WritingList from "@/components/WritingList";
-import { bodyNode, getMember, getMembers, getPosts, getProjects, renderableBody, writingRows } from "@/lib/content";
+import { getMember, getMembers, getPosts, getProjects, writingRows } from "@/lib/content";
+import { RESERVED_SLUGS } from "@/cms/options";
 import styles from "./member.module.css";
 
 type Props = { params: Promise<{ member: string }> };
 
-const RESERVED = new Set(["posts", "keystatic", "api"]);
-
-export const dynamicParams = false;
+// Members added in the CMS after a deploy get their page on first visit.
 
 export async function generateStaticParams() {
-  return (await getMembers()).filter((m) => !RESERVED.has(m.slug)).map((m) => ({ member: m.slug }));
+  return (await getMembers()).filter((m) => !RESERVED_SLUGS.has(m.slug)).map((m) => ({ member: m.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -42,7 +41,6 @@ export default async function MemberPage({ params }: Props) {
   if (!m) notFound();
 
   const theirs = posts.filter((p) => p.authors.includes(slug));
-  const bio = await bodyNode(m.bio);
   const first = m.shortName || m.name;
   const photos = m.photos.filter((p) => p.image).map((p) => ({ image: p.image!, alt: p.alt }));
   const stage = [m.portrait ? { image: m.portrait, alt: m.name } : null, ...photos.slice(0, 3)].filter(
@@ -55,7 +53,7 @@ export default async function MemberPage({ params }: Props) {
     name: m.name,
     jobTitle: m.role,
     url: `https://wearnifa.com/${m.slug}`,
-    image: m.portrait ? `https://wearnifa.com${m.portrait}` : undefined,
+    image: m.portrait ? new URL(m.portrait, "https://wearnifa.com").href : undefined,
     address: m.location ? { "@type": "PostalAddress", addressLocality: m.location } : undefined,
     sameAs: m.links.map((l) => l.url).filter(Boolean),
     worksFor: m.experience[0]?.org ? { "@type": "Organization", name: m.experience[0].org } : undefined,
@@ -149,7 +147,7 @@ export default async function MemberPage({ params }: Props) {
                 <Image src={m.portrait} alt="" width={44} height={44} />
               </span>
             )}
-            <div className={styles.letterBody}>{Markdoc.renderers.react(renderableBody(bio), React)}</div>
+            <div className={styles.letterBody}><Rich data={m.bio} /></div>
             <p className={styles.signoff}>
               <span>{first}</span>
               <span className="meta">{m.role}</span>

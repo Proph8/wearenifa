@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { imageDataUrl as portraitDataUrl } from "@/lib/image-data";
 import { getMember, getMembers } from "@/lib/content";
 
 // The card that WhatsApp, LinkedIn and iMessage show when a profile link is shared.
@@ -12,17 +13,6 @@ export async function generateStaticParams() {
   return (await getMembers()).map((m) => ({ member: m.slug }));
 }
 
-async function portraitDataUrl(path: string | null | undefined) {
-  if (!path) return null;
-  try {
-    const file = await readFile(join(process.cwd(), "public", path));
-    const ext = path.split(".").pop()?.toLowerCase();
-    const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
-    return `data:${mime};base64,${file.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 export default async function Image({ params }: { params: Promise<{ member: string }> }) {
   const { member } = await params;

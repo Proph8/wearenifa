@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Anek_Malayalam, Geist } from "next/font/google";
+import { draftMode } from "next/headers";
 import Link from "next/link";
 import { ViewTransition } from "react";
+import LivePreview from "@/components/LivePreview";
 import Reveal from "@/components/Reveal";
 import SiteHeader from "@/components/SiteHeader";
 import { getFamily, getMembers } from "@/lib/content";
@@ -28,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [family, members] = await Promise.all([getFamily(), getMembers()]);
+  const [family, members, preview] = await Promise.all([getFamily(), getMembers(), draftMode().then((d) => d.isEnabled)]);
   const name = family?.name ?? "Nifa";
   const people = members.map((m) => ({ href: `/${m.slug}`, label: m.shortName || m.name }));
   const items = [{ href: "/posts", label: "Writing" }, ...people];
@@ -73,7 +75,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
                 <h4>Family</h4>
                 <ul>
                   <li>
-                    <Link href="/keystatic">Sign in to post</Link>
+                    <Link href="/admin">Sign in to post</Link>
                   </li>
                   <li>
                     <a href="mailto:hello@wearnifa.com">hello@wearnifa.com</a>
@@ -91,6 +93,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           </div>
         </footer>
         <Reveal />
+        {preview && <LivePreview />}
       </body>
     </html>
   );

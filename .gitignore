@@ -46,3 +46,6 @@ photos-inbox/
 
 # agent skills installed locally
 .agents/
+
+# CMS uploads kept on this computer when R2 is not set up
+/media/

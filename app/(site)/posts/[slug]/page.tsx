@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Markdoc from "@markdoc/markdoc";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight } from "@/components/Icons";
-import { bodyNode, byline, formatDate, getMembers, getPost, getPosts, kindLabel, renderableBody, wordCount } from "@/lib/content";
+import Rich from "@/components/Rich";
+import { byline, formatDate, getMembers, getPost, getPosts, kindLabel, wordCount } from "@/lib/content";
 import styles from "./post.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
+// Posts published after a deploy get their page on first visit.
 
 export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));
@@ -46,9 +46,8 @@ export default async function PostPage({ params }: Props) {
   const [post, members, posts] = await Promise.all([getPost(slug), getMembers(), getPosts()]);
   if (!post) notFound();
 
-  const node = await bodyNode(post.body);
   const poem = post.kind === "poem";
-  const minutes = Math.max(1, Math.round(wordCount(node) / 220));
+  const minutes = Math.max(1, Math.round(wordCount(post.body) / 220));
   const index = posts.findIndex((p) => p.slug === slug);
   const next = posts[index + 1] ?? posts[0];
   const gallery = post.gallery.filter((g) => g.image);
@@ -62,7 +61,7 @@ export default async function PostPage({ params }: Props) {
     datePublished: post.date,
     inLanguage: post.language,
     url: `${site}/posts/${post.slug}`,
-    image: post.cover ? `${site}${post.cover}` : `${site}/posts/${post.slug}/opengraph-image`,
+    image: post.cover ? new URL(post.cover, site).href : `${site}/posts/${post.slug}/opengraph-image`,
     author: post.authors
       .map((a) => members.find((m) => m.slug === a))
       .filter(Boolean)
@@ -96,7 +95,7 @@ export default async function PostPage({ params }: Props) {
           </p>
         )}
         <div className={`reading ${poem ? "poem" : ""}`} lang={post.language} data-reveal>
-          {Markdoc.renderers.react(renderableBody(node, { poem }), React)}
+          <Rich data={post.body} />
         </div>
       </div>
 

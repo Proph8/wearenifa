@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { imageDataUrl as dataUrl } from "@/lib/image-data";
 import { byline, formatDate, getMembers, getPost, getPosts, kindLabel } from "@/lib/content";
 
 // The card shown when a piece of writing is shared; uses the cover when there is one.
@@ -12,16 +13,6 @@ export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));
 }
 
-async function dataUrl(path: string | null | undefined) {
-  if (!path) return null;
-  try {
-    const file = await readFile(join(process.cwd(), "public", path));
-    const ext = path.split(".").pop()?.toLowerCase();
-    return `data:${ext === "png" ? "image/png" : "image/jpeg"};base64,${file.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

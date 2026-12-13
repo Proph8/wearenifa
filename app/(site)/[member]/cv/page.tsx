@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Markdoc from "@markdoc/markdoc";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
+import Rich from "@/components/Rich";
 import { CopyLink, PrintButton } from "@/components/ShareActions";
-import { bodyNode, getMember, getMembers, getProjects, renderableBody } from "@/lib/content";
+import { getMember, getMembers, getProjects } from "@/lib/content";
 import styles from "./cv.module.css";
 
 type Props = { params: Promise<{ member: string }> };
 
-export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return (await getMembers()).map((m) => ({ member: m.slug }));
@@ -32,7 +31,6 @@ export default async function CvPage({ params }: Props) {
   const { member: slug } = await params;
   const [m, projects] = await Promise.all([getMember(slug), getProjects(slug)]);
   if (!m) notFound();
-  const bio = await bodyNode(m.bio);
   const first = m.shortName || m.name;
 
   return (
@@ -90,7 +88,7 @@ export default async function CvPage({ params }: Props) {
       <div className={styles.sheet}>
         <section className={styles.block}>
           <h2>About</h2>
-          <div className={styles.prose}>{Markdoc.renderers.react(renderableBody(bio), React)}</div>
+          <div className={styles.prose}><Rich data={m.bio} /></div>
         </section>
 
         {m.experience.length > 0 && (

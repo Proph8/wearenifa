@@ -4,25 +4,38 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "payload migrate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "seed": "payload run scripts/seed.ts"
   },
   "dependencies": {
-    "@keystatic/core": "^0.6.9",
-    "@keystatic/next": "^5.0.5",
-    "@markdoc/markdoc": "^0.4.0",
-    "next": "16.4.2",
-    "react": "19.3.0",
-    "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "@payloadcms/db-postgres": "3.96.0",
+    "@payloadcms/live-preview-react": "3.96.0",
+    "@payloadcms/next": "3.96.0",
+    "@payloadcms/plugin-mcp": "3.96.0",
+    "@payloadcms/richtext-lexical": "3.96.0",
+    "@payloadcms/storage-s3": "3.96.0",
+    "@payloadcms/ui": "3.96.0",
+    "graphql": "^16.15.0",
+    "next": "16.4.6",
+    "payload": "3.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.5",
+    "yaml": "^2.8.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "typescript": "^5"
-  }
+  },
+  "type": "module"
 }

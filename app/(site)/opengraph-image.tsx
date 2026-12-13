@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { imageDataUrl as dataUrl } from "@/lib/image-data";
 import { getFamily, getMembers } from "@/lib/content";
 
 // The card shown when the home page is shared.
@@ -8,16 +9,6 @@ export const alt = "Nifa — Nisham and Fazna";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-async function dataUrl(path: string | null | undefined) {
-  if (!path) return null;
-  try {
-    const file = await readFile(join(process.cwd(), "public", path));
-    const ext = path.split(".").pop()?.toLowerCase();
-    return `data:${ext === "png" ? "image/png" : "image/jpeg"};base64,${file.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
 
 export default async function Image() {
   const [family, members, geist] = await Promise.all([
