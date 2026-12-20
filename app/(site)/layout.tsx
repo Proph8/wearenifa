@@ -7,6 +7,7 @@ import LivePreview from "@/components/LivePreview";
 import Reveal from "@/components/Reveal";
 import SiteHeader from "@/components/SiteHeader";
 import { getFamily, getMembers } from "@/lib/content";
+import { brandUrl } from "@/lib/brand.mjs";
 import "./globals.css";
 
 const display = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -24,6 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: `${name} — Nisham and Fazna`, template: `%s · ${name}` },
     description: family?.intro,
     applicationName: name,
+    icons: {
+      icon: [
+        { url: brandUrl("favicon.ico"), type: "image/x-icon", sizes: "16x16 32x32 48x48 64x64" },
+        { url: brandUrl("icon.svg"), type: "image/svg+xml", sizes: "any" },
+      ],
+      apple: { url: brandUrl("apple-icon.png"), type: "image/png", sizes: "180x180" },
+    },
     authors: members.map((m) => ({ name: m.name, url: `/${m.slug}` })),
     robots: { index: true, follow: true },
     openGraph: { siteName: name, type: "website", locale: "en_IN", url: "/" },

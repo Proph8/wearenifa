@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import { brandUrl } from "@/lib/brand.mjs";
 import Link from "next/link";
 import Cover from "./Cover";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
@@ -7,7 +9,16 @@ import WritingList from "@/components/WritingList";
 import { getFamily, getMembers, getPosts, getProjects, writingRows } from "@/lib/content";
 import styles from "./home.module.css";
 
-export const metadata = { alternates: { canonical: "/" } };
+const images = [{
+  url: brandUrl("nifa.png"), type: "image/png", width: 1200, height: 630,
+  alt: "Nifa — Nisham and Fazna. Life, work and writing.",
+}];
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { siteName: "Nifa", type: "website", locale: "en_IN", url: "/", images },
+  twitter: { card: "summary_large_image", images },
+};
 
 export default async function Home() {
   const [family, members, posts, projects] = await Promise.all([getFamily(), getMembers(), getPosts(), getProjects()]);

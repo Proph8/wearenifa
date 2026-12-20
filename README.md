@@ -71,3 +71,7 @@ Originals you want me to prepare for the site go in `photos-inbox/` (not committ
 3. Push. The build first applies any new migrations, then reads the CMS, so the database must be reachable from Vercel's build. Give preview deployments their own Neon branch (the Vercel Neon integration can make one per preview), or a branch's migrations would change the live database.
 
 Old invitation links (`/bride/...`, `/groom/...`) redirect to `/fazna` and `/nisham`, and `/keystatic` goes to `/admin`.
+
+### Homepage share image and icons
+
+Production builds run `scripts/publish-brand.mjs` to publish the homepage card and loop icons to the configured R2 bucket. Local and preview builds serve the files from `public/brand/`. For new artwork, use a new version directory and update `directory` in `lib/brand.mjs`. Older R2 files stay available for cached links. Individual pages keep their own generated share cards.

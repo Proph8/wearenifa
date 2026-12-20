@@ -1,5 +1,6 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
+import { brandUrl } from "./lib/brand.mjs";
 
 /** Photos in Cloudflare R2 are served from the bucket's public address (payload.config.ts). */
 const r2 = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
@@ -19,6 +20,8 @@ const nextConfig: NextConfig = {
   // Links from the old wedding invitation keep working.
   async redirects() {
     return [
+      { source: "/favicon.ico", destination: brandUrl("favicon.ico"), permanent: false },
+      { source: "/apple-touch-icon.png", destination: brandUrl("apple-icon.png"), permanent: false },
       { source: "/bride/:path*", destination: "/fazna", permanent: true },
       { source: "/groom/:path*", destination: "/nisham", permanent: true },
       { source: "/keystatic/:path*", destination: "/admin", permanent: false },
