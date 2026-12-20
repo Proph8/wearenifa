@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
-import Markdoc from "@markdoc/markdoc";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
+import Rich from "@/components/Rich";
 import { CopyLink, PrintButton } from "@/components/ShareActions";
-import { bodyNode, getMember, getMembers, getProjects, renderableBody } from "@/lib/content";
+import { getMember, getMembers, getProjects } from "@/lib/content";
 import styles from "./cv.module.css";
 
 type Props = { params: Promise<{ member: string }> };
 
-export const dynamicParams = false;
 
 export async function generateStaticParams() {
   return (await getMembers()).map((m) => ({ member: m.slug }));
@@ -32,7 +31,6 @@ export default async function CvPage({ params }: Props) {
   const { member: slug } = await params;
   const [m, projects] = await Promise.all([getMember(slug), getProjects(slug)]);
   if (!m) notFound();
-  const bio = await bodyNode(m.bio);
   const first = m.shortName || m.name;
 
   return (
@@ -63,7 +61,7 @@ export default async function CvPage({ params }: Props) {
             {m.location && <span className="muted"> · {m.location}</span>}
           </p>
           <p className={`meta ${styles.contact}`}>
-            <a href={`https://wearnifa.com/${m.slug}`}>wearnifa.com/{m.slug}</a>
+            <a href={`https://www.wearenifa.com/${m.slug}`}>wearenifa.com/{m.slug}</a>
             {m.email && (
               <>
                 <span aria-hidden="true"> · </span>
@@ -90,7 +88,7 @@ export default async function CvPage({ params }: Props) {
       <div className={styles.sheet}>
         <section className={styles.block}>
           <h2>About</h2>
-          <div className={styles.prose}>{Markdoc.renderers.react(renderableBody(bio), React)}</div>
+          <div className={styles.prose}><Rich data={m.bio} /></div>
         </section>
 
         {m.experience.length > 0 && (
@@ -181,7 +179,7 @@ export default async function CvPage({ params }: Props) {
         )}
       </div>
 
-      <p className={`meta ${styles.foot}`}>Kept up to date at wearnifa.com/{m.slug}/cv</p>
+      <p className={`meta ${styles.foot}`}>Kept up to date at wearenifa.com/{m.slug}/cv</p>
     </article>
   );
 }

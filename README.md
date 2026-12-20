@@ -1,45 +1,64 @@
-# Nifa — wearnifa.com
+# Nifa — wearenifa.com
 
-The family website of Nisham and Fazna (Ni + fa): essays, articles, blog posts, poems and photos, plus a portfolio page for each of us. Built with Next.js; everything you write is edited at **/keystatic** and saved as files in this repository.
+The family website of Nisham and Fazna (Ni + fa): essays, articles, blog posts, poems and photos, plus a portfolio page for each of us. Built with Next.js and the Payload CMS: everything is written at **/admin**, stored in a Postgres database (Neon), and photos are kept in Cloudflare R2. AI agents can draft posts too, over MCP (see below).
 
 ## Run it on your computer
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in DATABASE_URL and PAYLOAD_SECRET
 npm run dev
 ```
 
-Open http://localhost:3000. The editor is at http://localhost:3000/keystatic. On your computer it saves straight into the `content/` folder.
+Open http://localhost:3000; the editor is at http://localhost:3000/admin. Use a Neon **branch** of its own for your computer, never the live database. Without R2 variables, uploaded photos are kept in the `media/` folder.
+
+Without a database the site still runs: it shows the files in `content/` (the content from before the CMS), and only /admin needs the database.
+
+## Setting up the database (once)
+
+1. Create the database (Vercel: Storage → Neon, or neon.tech) and put its **pooled** connection string in `DATABASE_URL`.
+2. `npx payload migrate` creates the tables. On Vercel it runs before every build (`npm run build`).
+3. `npm run seed` copies the posts, members, projects, home page text and photos from `content/` and `public/media/` into the CMS. It skips anything already there, so it is safe to run again.
+4. Open /admin and create the first editor straight away: until someone does, anyone who opens /admin could.
+
+When you change the CMS fields (`cms/collections.ts`), run `npx payload migrate:create <name>` and commit the new file in `migrations/`.
 
 ## Who can post
 
-Two locks sit in front of the editor. First a **family passphrase** (`FAMILY_PASSPHRASE`): visiting `/keystatic` asks for it once per device and stores a signed cookie for 30 days. Then **GitHub sign-in**: only people with write access to this repository can save. In production the editor refuses to run at all until both `FAMILY_PASSPHRASE` and the GitHub variables are set, so there is no unprotected mode on the live site. Copy `.env.example` to `.env.local` for local work.
+Everyone with an editor account (Admin → Editors). Each person signs in at /admin with their email and password.
 
 ## Posting
 
-1. Go to `/keystatic` and choose **Posts → Add**.
-2. Pick what it is (essay, article, blog post, poem, photos or note), who wrote it, and the language.
-3. Write it, add a cover or photos if you like, and press **Save**.
+1. Go to /admin → **Posts → Create new**.
+2. Write it, pick what it is (essay, article, blog post, poem, photos or note), who wrote it and the language, add a cover or photos if you like.
+3. Changes save as a draft as you type. **Live Preview** shows the page as it will look. **Publish** puts it on the site, which updates within seconds.
 
-Poems keep the line breaks you type, and an empty line starts a new stanza. Tick **Draft** to save something without showing it on the site.
+Poems: Shift+Enter starts a new line, Enter starts a new stanza.
+
+## AI agents (MCP)
+
+Each of us can connect our own AI agent (Claude Code, Codex, Claude Desktop…) to `/api/mcp`. Agents read everything and save **drafts only**; a person checks the draft in Live Preview and publishes. The step-by-step guide is in the admin under **AI agents (MCP) guide** (/admin/mcp); keys are made under MCP → API Keys.
 
 ## Adding a family member
 
-**Family members → Add**. The "Web address" becomes their page, so `amina` lives at `/amina`. Fill in what applies; empty sections are hidden. They can then be chosen as an author on posts and get their own "Work & projects" entries.
+**Family members → Create new**. The "Web address" becomes their page, so `amina` lives at `/amina`. Fill in what applies; empty sections are hidden. They can then be chosen as an author on posts and get their own "Work & projects" entries.
 
-Each person picks **their colour** (cobalt, fern, ocean or amber) and **their page tone** (light or dark). Those carry through their tile on the home page, their profile and their CV, so every member's pages look like their own without changing any code. Write the **About** text in the first person; it's set as a short letter signed with their name.
+Each person picks **their colour** (cobalt, fern, ocean or amber) and **their page tone** (light or dark). Those carry through their tile on the home page, their profile and their CV. Write the **About** text in the first person; it's set as a short letter signed with their name.
 
 ## Sharing a profile
 
-Each person's page is made to be shared as a portfolio: `wearnifa.com/nisham` and `wearnifa.com/fazna` show a name-and-portrait card when pasted into WhatsApp, LinkedIn or iMessage, and `/nisham/cv` and `/fazna/cv` are plain one-page CVs with a **Save as PDF** button. The CV uses the profile, path, work, education, skills and certificates from the editor, plus the optional **Email for the CV** field.
+Each person's page is made to be shared as a portfolio: `wearenifa.com/nisham` and `wearenifa.com/fazna` show a name-and-portrait card when pasted into WhatsApp, LinkedIn or iMessage, and `/nisham/cv` and `/fazna/cv` are plain one-page CVs with a **Save as PDF** button.
 
 ## Where things live
 
 | What | Where |
 | --- | --- |
-| Posts, members, projects, home page text | `content/` |
-| Pictures uploaded through the editor | `public/media/` |
-| Editor setup (fields and collections) | `keystatic.config.ts` |
+| CMS fields (posts, members, projects, home page, pictures) | `cms/collections.ts` |
+| AI agent tools | `cms/mcp.ts` |
+| CMS setup (database, R2, plugins) | `payload.config.ts` |
+| Database changes | `migrations/` |
+| How pages get their content | `lib/content.ts` |
+| Content from before the CMS (fallback and seed) | `content/`, `public/media/` |
 | Pages | `app/(site)/` |
 | Colours, type and motion | `app/(site)/globals.css` |
 
@@ -47,17 +66,8 @@ Originals you want me to prepare for the site go in `photos-inbox/` (not committ
 
 ## Going live on Vercel
 
-1. Import this repository in Vercel. Pushes to the `family-site` branch get preview links; the main site follows `main`.
-2. Set `SITE_URL` to the real address (`https://wearnifa.com`) so link previews, canonical links and the sitemap use it, and set `FAMILY_PASSPHRASE` to a passphrase you share with the family.
-3. Connect the editor to GitHub, once:
-   - With the dev server running, set `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG=pending` in `.env.local`, restart, and open `/keystatic`. Keystatic walks you through creating a GitHub App and writes the real values into `.env.local`.
-   - Copy `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET` and `NEXT_PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` into Vercel's environment variables and redeploy.
-4. Anyone who should post needs a GitHub account with write access to this repository. Add them on GitHub under **Settings → Collaborators → Add people** (role: Write), or from a terminal:
+1. Set these in Vercel → Settings → Environment Variables: `SITE_URL` (`https://www.wearenifa.com`), `DATABASE_URL`, `PAYLOAD_SECRET`, and the five `R2_` variables (see `.env.example`).
+2. Cloudflare R2: make the bucket public (r2.dev or a custom domain) for `R2_PUBLIC_URL`, and add a CORS rule allowing `PUT` from the site's address, because photos upload from the browser straight to R2.
+3. Push. The build first applies any new migrations, then reads the CMS, so the database must be reachable from Vercel's build. Give preview deployments their own Neon branch (the Vercel Neon integration can make one per preview), or a branch's migrations would change the live database.
 
-   ```bash
-   gh api -X PUT repos/Proph8/love-story-selector-site-01/collaborators/THEIR_GITHUB_USERNAME -f permission=push
-   ```
-
-   They accept the invitation email, then sign in at `yoursite/keystatic` with the family passphrase and their GitHub account. Every save becomes a commit, and Vercel republishes the site in about a minute.
-
-Old invitation links (`/bride/...`, `/groom/...`) redirect to `/fazna` and `/nisham`.
+Old invitation links (`/bride/...`, `/groom/...`) redirect to `/fazna` and `/nisham`, and `/keystatic` goes to `/admin`.

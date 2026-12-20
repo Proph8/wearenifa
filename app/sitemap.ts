@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getMembers, getPosts } from "@/lib/content";
 
-const site = process.env.SITE_URL ?? "https://wearnifa.com";
+const site = process.env.SITE_URL ?? "https://www.wearenifa.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [members, posts] = await Promise.all([getMembers(), getPosts()]);
