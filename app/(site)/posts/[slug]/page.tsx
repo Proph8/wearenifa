@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight } from "@/components/Icons";
 import Rich from "@/components/Rich";
-import { byline, formatDate, getMembers, getPost, getPosts, kindLabel, wordCount } from "@/lib/content";
+import { CopyLink, Share } from "@/components/ShareActions";
+import {  formatDate, getMembers, getPost, getPosts, kindLabel, wordCount } from "@/lib/content";
 import styles from "./post.module.css";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -72,13 +73,15 @@ export default async function PostPage({ params }: Props) {
 
   return (
     <article className="container">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(article).replace(/</g, "\\u003c") }} />
       <header className={`rise ${styles.head}`}>
         <h1 className="hero-title" lang={post.language} style={{ "--i": 0 } as React.CSSProperties}>
           {post.title}
         </h1>
-        <p className="meta" style={{ "--i": 1 } as React.CSSProperties}>
-          {kindLabel(post.kind)} by {byline(post.authors, members)} · {formatDate(post.date)}
+        <p className="meta credit" style={{ "--i": 1 } as React.CSSProperties}>
+          {kindLabel(post.kind)} by {post.authors.map(slug => members.find(m => m.slug === slug)).filter(Boolean).map((author, i) => (
+            <React.Fragment key={author!.slug}>{i > 0 && " & "}<Link href={`/${author!.slug}`}>{author!.shortName || author!.name}</Link></React.Fragment>
+          ))} · {formatDate(post.date)}
           {!poem && post.kind !== "photos" && ` · ${minutes} min read`}
         </p>
       </header>
@@ -112,6 +115,11 @@ export default async function PostPage({ params }: Props) {
           ))}
         </div>
       )}
+
+      <div className="share" style={{ justifyContent: "center", marginBottom: "4rem" }}>
+        <CopyLink /><Share />
+        {gallery.length > 0 && <Link className="btn" href={`/gallery/post-${post.slug}`}>View album</Link>}
+      </div>
 
       {next && next.slug !== post.slug && (
         <nav className={styles.next} aria-label="Next piece" data-reveal>

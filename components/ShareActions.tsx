@@ -32,3 +32,28 @@ export function PrintButton({ label = "Save as PDF", className = "btn" }: { labe
     </button>
   );
 }
+
+export function Share() {
+  const [links, setLinks] = useState(false);
+  const [url, setUrl] = useState("");
+  return (
+    <>
+      <button type="button" className="btn btn-ghost no-print" onClick={async () => {
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: document.title, url: location.href });
+            return;
+          } catch (error) {
+            if (error instanceof Error && error.name === "AbortError") return;
+          }
+        }
+        setUrl(encodeURIComponent(location.href));
+        setLinks(!links);
+      }}>Share</button>
+      {links && <>
+        <a className="link no-print" href={`https://wa.me/?text=${url}`} target="_blank" rel="noopener">WhatsApp ↗</a>
+        <a className="link no-print" href={`https://www.linkedin.com/sharing/share-offsite/?url=${url}`} target="_blank" rel="noopener">LinkedIn ↗</a>
+      </>}
+    </>
+  );
+}

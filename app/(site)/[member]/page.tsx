@@ -6,7 +6,7 @@ import React from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
 import MixedRow from "@/components/MixedRow";
 import Rich from "@/components/Rich";
-import { CopyLink } from "@/components/ShareActions";
+import { CopyLink, Share } from "@/components/ShareActions";
 import Stage from "@/components/Stage";
 import WritingList from "@/components/WritingList";
 import { getMember, getMembers, getPosts, getProjects, writingRows } from "@/lib/content";
@@ -62,7 +62,7 @@ export default async function MemberPage({ params }: Props) {
 
   return (
     <div className={`${styles.page} ${m.tone === "dark" ? "band-dark" : ""}`} data-accent={m.accent}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person).replace(/</g, "\\u003c") }} />
 
       <div className={styles.split}>
         {/* The half that never moves */}
@@ -94,7 +94,7 @@ export default async function MemberPage({ params }: Props) {
               <Link href={`/${m.slug}/cv`} className="btn btn-ghost">
                 CV
               </Link>
-              <CopyLink />
+              <CopyLink /><Share />
             </div>
             {m.links.length > 0 && (
               <p className={`meta ${styles.links}`} style={at(4)}>
@@ -128,13 +128,7 @@ export default async function MemberPage({ params }: Props) {
                   );
                   return (
                     <li key={p.slug} data-reveal style={at(i % 4)}>
-                      {p.link ? (
-                        <a href={p.link} target="_blank" rel="noopener" className={styles.indexLink}>
-                          {inner}
-                        </a>
-                      ) : (
-                        <div className={styles.indexLink}>{inner}</div>
-                      )}
+                      <Link href={`/work/${p.slug}`} className={styles.indexLink}>{inner}</Link>
                     </li>
                   );
                 })}
@@ -239,7 +233,7 @@ export default async function MemberPage({ params }: Props) {
                 <h2 id="photos" className={styles.h}>
                   Photos
                 </h2>
-                <span className="meta">{photos.length}</span>
+                <Link href={`/gallery/by-${m.slug}`} className="link">Full album <ArrowRight /></Link>
               </div>
               <MixedRow shots={photos} label={`Photos of ${first}`} />
             </section>

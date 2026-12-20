@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import React from "react";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
 import Rich from "@/components/Rich";
-import { CopyLink, PrintButton } from "@/components/ShareActions";
+import { CopyLink, PrintButton, Share } from "@/components/ShareActions";
 import { getMember, getMembers, getProjects } from "@/lib/content";
 import styles from "./cv.module.css";
 
@@ -43,7 +43,7 @@ export default async function CvPage({ params }: Props) {
           {first}&rsquo;s page
         </Link>
         <div className={styles.barActions}>
-          <CopyLink />
+          <CopyLink /><Share />
           <PrintButton />
         </div>
       </div>

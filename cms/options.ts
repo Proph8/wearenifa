@@ -27,8 +27,8 @@ export const TONES = [
 ] as const;
 
 export const PHOTO_PLACES = [
-  { label: "Photos that pass under the names (black and white)", value: "places" },
-  { label: "The changing frame (colour)", value: "frame" },
+  { label: "Places album", value: "places" },
+  { label: "Together album", value: "frame" },
 ] as const;
 
 /**
@@ -36,7 +36,7 @@ export const PHOTO_PLACES = [
  * member can be given one of them.
  */
 export const RESERVED_SLUGS = new Set([
-  "admin", "api", "posts", "preview", "keystatic", "sign-in", "media",
+  "admin", "api", "posts", "gallery", "work", "preview", "keystatic", "sign-in", "media",
   "sitemap.xml", "robots.txt", "icon", "favicon.ico", "opengraph-image", "_next",
 ]);
 

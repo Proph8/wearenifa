@@ -208,8 +208,8 @@ async function isDraft() {
 const load = cache(async (draft: boolean): Promise<Data> => {
   let data: Data | null = null;
   try {
-    data = await fromCms(draft);
-    if (!data) console.warn("[cms] no family members in the CMS yet: showing content/ files (run npm run seed)");
+    if (process.env.DATABASE_URL) data = await fromCms(draft);
+    if (!data && process.env.DATABASE_URL) console.warn("[cms] no family members in the CMS yet: showing content/ files (run npm run seed)");
   } catch (e) {
     // Live, a database error must not quietly replace the site with the old files: throwing keeps the
     // last good page (Next.js serves it while a rebuild fails) and fails a build loudly.
@@ -288,4 +288,38 @@ export function splitName(m: Member) {
   const first = m.shortName || m.name.split(" ")[0];
   const n = Math.max(0, Math.min(m.lit ?? 0, first.length));
   return { lit: first.slice(0, n), rest: first.slice(n), first };
+}
+
+export async function getProject(slug: string) {
+  return (await getProjects()).find(p => p.slug === slug);
+}
+
+/** Albums follow their existing CMS sources, so drafts and publishing stay in sync. */
+export async function getAlbums() {
+  const { family, members, posts } = await data();
+  const albums: { slug: string; title: string; summary?: string; photos: Photo[]; source: string; sourceLabel: string }[] = [
+    ...posts.map(post => ({
+      slug: `post-${post.slug}`, title: post.title, summary: post.summary,
+      photos: post.gallery, source: `/posts/${post.slug}`, sourceLabel: "Read the story",
+    })),
+    {
+      slug: "places", title: "Places", summary: family?.places,
+      photos: family?.gallery.filter(p => p.where !== "frame") ?? [], source: "/", sourceLabel: "Our journal",
+    },
+    {
+      slug: "together", title: "Together", summary: "Nisham and Fazna, in the same frame.",
+      photos: family?.gallery.filter(p => p.where === "frame") ?? [], source: "/", sourceLabel: "Our journal",
+    },
+    ...members.map(m => ({
+      slug: `by-${m.slug}`, title: m.shortName || m.name, summary: `Photographs from ${m.name}’s portfolio.`,
+      photos: m.photos, source: `/${m.slug}`, sourceLabel: "View portfolio",
+    })),
+  ];
+  return albums.map(album => ({
+    ...album, photos: album.photos.filter((p): p is Photo & { image: string } => Boolean(p.image)),
+  })).filter(album => album.photos.length);
+}
+
+export async function getAlbum(slug: string) {
+  return (await getAlbums()).find(album => album.slug === slug);
 }

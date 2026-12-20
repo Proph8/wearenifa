@@ -1,6 +1,6 @@
 .cv { max-width: 860px; padding-top: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(4rem, 8vw, 7rem); }
 .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-.barActions { display: flex; gap: 0.5rem; }
+.barActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
 .head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; }
 .portrait { width: clamp(96px, 14vw, 160px); aspect-ratio: 1; border-radius: var(--radius); }

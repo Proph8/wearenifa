@@ -1,20 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import React, { ViewTransition } from "react";
+import Cover from "./Cover";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
-import PhotoRow from "@/components/PhotoRow";
+import ProjectList from "@/components/ProjectList";
 import WritingList from "@/components/WritingList";
-import { getFamily, getMembers, getPosts, kindLabel, writingRows } from "@/lib/content";
+import { getFamily, getMembers, getPosts, getProjects, writingRows } from "@/lib/content";
 import styles from "./home.module.css";
 
 export const metadata = { alternates: { canonical: "/" } };
 
-const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
-
 export default async function Home() {
-  const [family, members, posts] = await Promise.all([getFamily(), getMembers(), getPosts()]);
+  const [family, members, posts, projects] = await Promise.all([getFamily(), getMembers(), getPosts(), getProjects()]);
+  const name = family?.name || "Nifa";
   const people = members.filter((m) => m.showOnHome);
-  const kinds = [...new Set(posts.map((p) => p.kind))].map((k) => ({ value: k, label: kindLabel(k) }));
   const shots = family?.gallery.filter((g) => g.image) ?? [];
 
   const site = process.env.SITE_URL ?? "https://www.wearenifa.com";
@@ -30,140 +28,71 @@ export default async function Home() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
-      {/* Hero: one statement, two actions, one big picture that scales in */}
-      <section className={`container ${styles.hero}`} aria-labelledby="hero">
-        <div className={`rise ${styles.heroText}`}>
-          <h1 id="hero" className="hero-title" style={at(0)}>
-            Two people.
-            <br />
-            One name.
-          </h1>
-          <p className="lead" style={at(1)}>
-            {family?.intro}
-          </p>
-          <div className={styles.actions} style={at(2)}>
-            <Link href="/posts" className="btn">
-              Read our writing <ArrowRight />
-            </Link>
-            <a href="#people" className="btn btn-ghost">
-              Meet us
-            </a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
+      <Cover>
+        <div className={styles.center}>
+          <span className={styles.kicker}>We are</span>
+          <h1 id="hero" aria-label={name} className={styles.name}><span>{name.slice(0,2)}</span><em>{name.slice(2)}</em></h1>
+          <p>A shared journal of our life, work &amp; writing.</p>
+          <div className={styles.profiles}>
+            {people.map(m => (
+              <Link key={m.slug} href={`/${m.slug}`}>
+                {m.portrait && <Image src={m.portrait} width={38} height={38} alt="" />}
+                {m.shortName || m.name} <ArrowUpRight />
+              </Link>
+            ))}
           </div>
         </div>
-        {family?.heroPhoto && (
-          <div className={`media scale-in ${styles.heroMedia}`}>
-            <Image src={family.heroPhoto} alt={family.heroPhotoAlt ?? ""} fill priority sizes="(max-width: 1200px) 100vw, 1200px" />
-          </div>
-        )}
-      </section>
+      </Cover>
 
-      {/* Latest writing */}
-      <section className="container section" aria-labelledby="writing">
-        <div className="section-head" data-reveal>
-          <div>
-            <h2 id="writing" className="title">
-              Latest writing
-            </h2>
-            <p className="lead">Essays, poems, articles and notes, as we finish them.</p>
-          </div>
-          <Link href="/posts" className="link">
-            Everything <ArrowRight />
-          </Link>
-        </div>
-        <WritingList
-          rows={writingRows(posts, members)}
-          people={[]}
-          kinds={kinds}
-          limit={5}
-        />
-      </section>
-
-      {/* Two people: one on stone, one on graphite */}
-      <section id="people" className={styles.people} aria-label="Who we are">
-        {people.map((m) => (
-          <Link key={m.slug} href={`/${m.slug}`} className={`${styles.person} ${m.tone === "dark" ? "band-dark" : "band"}`} data-accent={m.accent}>
-            <div className={styles.personInner}>
-              <div className={styles.personText} data-reveal>
-                <h2 className="title">{m.shortName || m.name}</h2>
-                <p className="meta">{m.role}</p>
-                {m.now && <p className="lead">{m.now}</p>}
-                <span className="btn btn-ghost">
-                  {m.shortName || m.name}&rsquo;s page <ArrowUpRight />
-                </span>
-              </div>
-              <ViewTransition name={`portrait-${m.slug}`} share="morph" default="none">
-                <div className={`media ${styles.portrait}`} data-reveal style={at(1)}>
-                  {m.portrait && <Image src={m.portrait} alt={m.name} fill sizes="(max-width: 900px) 100vw, 40vw" />}
-                </div>
-              </ViewTransition>
-            </div>
-          </Link>
-        ))}
-      </section>
-
-      {/* Now: cards that stack as you scroll */}
-      <section className="container section" aria-labelledby="now">
-        <div className="section-head" data-reveal>
-          <div>
-            <h2 id="now" className="title">
-              What we&rsquo;re on right now
-            </h2>
-          </div>
-        </div>
-        <div className={styles.stack}>
-          {people.map((m, i) => (
-            <article key={m.slug} className={`card ${styles.stackCard}`} style={{ "--n": i } as React.CSSProperties}>
-              <p className="subtitle">{m.now}</p>
-              <div className={styles.stackFoot}>
-                <span className={styles.stackWho}>
-                  <span className="pill">{m.shortName || m.name}</span>
-                  <span className="meta">
-                    {m.role}
-                    {m.location && ` · ${m.location}`}
-                  </span>
-                </span>
-                <Link href={`/${m.slug}`} className="link">
-                  Work and writing <ArrowRight />
-                </Link>
-              </div>
-            </article>
-          ))}
-          {posts[0] && (
-            <article className={`card band-dark ${styles.stackCard}`} style={{ "--n": people.length } as React.CSSProperties}>
-              <p className="subtitle" lang={posts[0].language}>
-                {posts[0].title}
-              </p>
-              <div className={styles.stackFoot}>
-                <span className={styles.stackWho}>
-                  <span className="pill">New</span>
-                  <span className="meta">{kindLabel(posts[0].kind)}, {posts[0].summary}</span>
-                </span>
-                <Link href={`/posts/${posts[0].slug}`} className="link">
-                  Read it <ArrowRight />
-                </Link>
-              </div>
-            </article>
-          )}
+      <section id="journal" className={`container section ${styles.intro}`}>
+        {family?.heroPhoto && <figure className={styles.print}>
+          <div className="media"><Image src={family.heroPhoto} alt={family.heroPhotoAlt ?? ""} fill sizes="(max-width:760px) 88vw, 550px" /></div>
+          <figcaption>Nisham &amp; Fazna</figcaption>
+        </figure>}
+        <div>
+          <h2 className="title">Two people.<br/><em>One name.</em></h2>
+          <p className="lead">{family?.intro}</p>
+          {people.map(m => <Link key={m.slug} className={styles.person} href={`/${m.slug}`}>
+            <span>{m.name}<small>{m.role}</small></span><ArrowUpRight />
+          </Link>)}
         </div>
       </section>
 
-      {/* Photos */}
-      {shots.length > 0 && (
-        <section className="section-tight" aria-labelledby="photos">
-          <div className="container section-head" data-reveal>
-            <div>
-              <h2 id="photos" className="title">
-                Around and about
-              </h2>
-              {family?.places && <p className="lead">{family.places}</p>}
-            </div>
+      <section className="band section">
+        <div className="container">
+          <div className="section-head">
+            <h2 className="title">Latest <em>writing</em></h2>
+            <Link href="/posts" className="link">All writing <ArrowRight /></Link>
           </div>
-          <div className="container">
-            <PhotoRow shots={shots.map((s) => ({ image: s.image!, alt: s.alt, caption: s.caption }))} />
+          <WritingList rows={writingRows(posts.slice(0,5), members)} people={[]} kinds={[]} />
+        </div>
+      </section>
+
+      {projects.length > 0 && <section className="container section">
+        <div className="section-head">
+          <h2 className="title">Selected <em>work</em></h2>
+          <Link href="/work" className="link">All work <ArrowRight /></Link>
+        </div>
+        <ProjectList projects={projects.slice(0,2)} members={members} />
+      </section>}
+
+      {shots.length > 0 && <section className={`section ${styles.gallery}`}>
+        <div className="container">
+          <div className="section-head">
+            <h2 className="title">Through our <em>lens</em></h2>
+            <Link href="/gallery" className="link">Full gallery <ArrowRight /></Link>
           </div>
-        </section>
-      )}
+          <div className={styles.strip}>
+            {shots.slice(0,4).map((shot,i) => (
+              <Link className={styles.print} key={i} href={shot.where === "frame" ? "/gallery/together" : "/gallery/places"}>
+                <div className="media"><Image src={shot.image!} alt={shot.alt} fill sizes="(max-width:760px) 48vw, 310px" /></div>
+                {shot.caption}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>}
     </>
   );
 }

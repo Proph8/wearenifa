@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anek_Malayalam, Geist } from "next/font/google";
+import { Anek_Malayalam, Geist, Instrument_Serif } from "next/font/google";
 import { draftMode } from "next/headers";
 import Link from "next/link";
 import { ViewTransition } from "react";
@@ -9,6 +9,7 @@ import SiteHeader from "@/components/SiteHeader";
 import { getFamily, getMembers } from "@/lib/content";
 import "./globals.css";
 
+const display = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-display", display: "swap" });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 // Only for Malayalam text; Latin always comes from Geist.
@@ -34,10 +35,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const [family, members, preview] = await Promise.all([getFamily(), getMembers(), draftMode().then((d) => d.isEnabled)]);
   const name = family?.name ?? "Nifa";
   const people = members.map((m) => ({ href: `/${m.slug}`, label: m.shortName || m.name }));
-  const items = [{ href: "/posts", label: "Writing" }, ...people];
+  const items = [{ href: "/posts", label: "Writing" }, { href: "/work", label: "Work" }, { href: "/gallery", label: "Gallery" }, ...people];
 
   return (
-    <html lang="en" className={`${geist.variable} ${anek.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${geist.variable} ${anek.variable}`} suppressHydrationWarning>
       <head>
         {/* Lets scroll reveals hide content only while script is running. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
@@ -46,7 +47,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <SiteHeader name={name} items={people} />
+        <SiteHeader name={name} items={items} />
         <ViewTransition>
           <main id="main">{children}</main>
         </ViewTransition>

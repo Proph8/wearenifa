@@ -4,6 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import Mark from "./Mark";
+
+const clock = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" });
+
+function LocalTime() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const update = () => setTime(clock.format(new Date()));
+    update();
+    const timer = setInterval(update, 15000);
+    return () => clearInterval(timer);
+  }, []);
+  return <span className="local-time">Kerala, IN <time>{time}</time></span>;
+}
+
 type Item = { href: string; label: string };
 
 export default function SiteHeader({ name, items }: { name: string; items: Item[] }) {
@@ -34,7 +49,7 @@ export default function SiteHeader({ name, items }: { name: string; items: Item[
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => { window.removeEventListener("keydown", onKey); document.documentElement.classList.remove("menu-open"); };
   }, [open]);
 
   const current = (href: string) => (path === href || path.startsWith(`${href}/`) ? "page" : undefined);
@@ -44,19 +59,16 @@ export default function SiteHeader({ name, items }: { name: string; items: Item[
       <div className="container">
         <div className="bar">
           <Link href="/" className="wordmark" aria-label={`${name} home`}>
-            <i aria-hidden="true" />
-            {name}
+            <Mark />
           </Link>
           <nav className="nav" aria-label="Main">
-            {items.map((item) => (
+            {items.filter(item => path !== "/" || ["/posts", "/work", "/gallery"].includes(item.href)).map((item) => (
               <Link key={item.href} href={item.href} aria-current={current(item.href)}>
                 {item.label}
               </Link>
             ))}
-            <Link href="/posts" className="btn btn-ghost" aria-current={current("/posts")}>
-              Writing
-            </Link>
           </nav>
+          <LocalTime />
           <button type="button" className="menu-button" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((o) => !o)}>
             {open ? "Close" : "Menu"}
           </button>
@@ -64,7 +76,7 @@ export default function SiteHeader({ name, items }: { name: string; items: Item[
       </div>
       <div id="menu" className="menu" data-open={open ? "" : undefined} hidden={!open}>
         <nav aria-label="Menu">
-          {[{ href: "/", label: "Home" }, { href: "/posts", label: "Writing" }, ...items].map((item, i) => (
+          {[{ href: "/", label: "Home" }, ...items].map((item, i) => (
             <Link
               key={item.href}
               href={item.href}

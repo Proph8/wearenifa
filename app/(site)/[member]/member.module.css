@@ -55,3 +55,12 @@ a.indexLink:hover .indexName { color: var(--accent); transform: translateX(0.2em
   }
   .column :global(.wrow) { grid-template-columns: 1fr auto; }
 }
+
+.name, .h, .indexName, .signoff { font-family: var(--serif); font-weight: 400; }
+.name { font-size: clamp(4rem, 7vw, 7.6rem); }
+.page:not(:global(.band-dark)) { --accent: var(--red); }
+.page:not(:global(.band-dark)) .name { color: var(--red); font-style: italic; }
+.page:global(.band-dark) .name { font-family: var(--font); font-weight: 500; font-size: clamp(2.9rem, 5.7vw, 6rem); letter-spacing: -.065em; }
+.page:global(.band-dark) .groupName { font: .88rem monospace; text-transform: uppercase; color: var(--accent); }
+.indexLink { border-top: 1px solid var(--line); padding: 1.2rem 0; }
+.indexRow .meta::after { content: " ↗"; }

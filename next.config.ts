@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
 const r2 = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   poweredByHeader: false,
   images: {
     // AVIF where the browser takes it (smaller than WebP), and resized copies kept for 31 days.

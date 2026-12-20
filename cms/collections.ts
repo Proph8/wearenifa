@@ -160,13 +160,7 @@ export const Projects: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "member", "year", "_status"],
     description: "Listed under Work on the person's page; featured ones come first.",
-    livePreview: {
-      url: async ({ data, req }) => {
-        const id = typeof data?.member === "object" ? data.member?.id : data?.member;
-        const m = id ? await req.payload.findByID({ collection: MEMBERS, id, depth: 0, draft: true, req }).catch(() => null) : null;
-        return previewUrl(`/${(m as { slug?: string } | null)?.slug ?? ""}`, req);
-      },
-    },
+    livePreview: { url: ({ data, req }) => previewUrl(`/work/${data?.slug ?? ""}`, req) },
   },
   access: { read: publishedOrSignedIn },
   versions,

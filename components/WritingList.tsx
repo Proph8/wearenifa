@@ -57,8 +57,8 @@ export default function WritingList({
         </div>
       )}
       <div className="wlist" key={`${who}|${kind}`} aria-live="polite">
-        {shown.map((r, i) => (
-          <Link key={r.slug} href={`/posts/${r.slug}`} className="wrow" data-reveal style={{ "--i": i } as React.CSSProperties}>
+        {shown.map((r) => (
+          <Link key={r.slug} href={`/posts/${r.slug}`} className="wrow">
             <span className="meta date">{r.when}</span>
             <span>
               <h3 lang={r.lang}>{r.title}</h3>
