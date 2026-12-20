@@ -7,6 +7,9 @@ const r2 = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
+    // AVIF where the browser takes it (smaller than WebP), and resized copies kept for 31 days.
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
     // Pictures the site may resize: files in public/media, uploads served by the CMS (/api/media/file,
     // which can carry ?prefix=), and the R2 bucket.
     localPatterns: [{ pathname: "/media/**", search: "" }, { pathname: "/api/media/file/**" }],
