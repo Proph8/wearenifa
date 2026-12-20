@@ -12,7 +12,8 @@ import "./globals.css";
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 
 // Only for Malayalam text; Latin always comes from Geist.
-const anek = Anek_Malayalam({ subsets: ["malayalam"], variable: "--font-anek", display: "swap" });
+// Not preloaded: the browser fetches it only when a page actually shows Malayalam (its unicode-range), saving 65KB elsewhere.
+const anek = Anek_Malayalam({ subsets: ["malayalam"], variable: "--font-anek", display: "swap", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const [family, members] = await Promise.all([getFamily(), getMembers()]);

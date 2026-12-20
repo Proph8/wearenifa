@@ -47,13 +47,14 @@ export default async function MemberPage({ params }: Props) {
     (s): s is { image: string; alt: string } => Boolean(s),
   );
 
+  const site = process.env.SITE_URL ?? "https://www.wearenifa.com";
   const person = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: m.name,
     jobTitle: m.role,
-    url: `https://www.wearenifa.com/${m.slug}`,
-    image: m.portrait ? new URL(m.portrait, "https://www.wearenifa.com").href : undefined,
+    url: `${site}/${m.slug}`,
+    image: m.portrait ? new URL(m.portrait, site).href : undefined,
     address: m.location ? { "@type": "PostalAddress", addressLocality: m.location } : undefined,
     sameAs: m.links.map((l) => l.url).filter(Boolean),
     worksFor: m.experience[0]?.org ? { "@type": "Organization", name: m.experience[0].org } : undefined,

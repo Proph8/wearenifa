@@ -17,8 +17,20 @@ export default async function Home() {
   const kinds = [...new Set(posts.map((p) => p.kind))].map((k) => ({ value: k, label: kindLabel(k) }));
   const shots = family?.gallery.filter((g) => g.image) ?? [];
 
+  const site = process.env.SITE_URL ?? "https://www.wearenifa.com";
+  const website = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: family?.name ?? "Nifa",
+    url: `${site}/`,
+    description: family?.intro,
+    inLanguage: "en",
+    author: members.map((m) => ({ "@type": "Person", name: m.name, jobTitle: m.role, url: `${site}/${m.slug}` })),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }} />
       {/* Hero: one statement, two actions, one big picture that scales in */}
       <section className={`container ${styles.hero}`} aria-labelledby="hero">
         <div className={`rise ${styles.heroText}`}>

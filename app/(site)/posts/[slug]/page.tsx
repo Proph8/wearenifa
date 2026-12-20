@@ -61,7 +61,8 @@ export default async function PostPage({ params }: Props) {
     datePublished: post.date,
     inLanguage: post.language,
     url: `${site}/posts/${post.slug}`,
-    image: post.cover ? new URL(post.cover, site).href : `${site}/posts/${post.slug}/opengraph-image`,
+    // The share card's address carries a build hash, so name a real photo instead, or none.
+    image: [post.cover, gallery[0]?.image].filter(Boolean).map((u) => new URL(u!, site).href)[0],
     author: post.authors
       .map((a) => members.find((m) => m.slug === a))
       .filter(Boolean)
